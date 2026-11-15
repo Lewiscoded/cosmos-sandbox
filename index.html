@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmos Sandbox</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-theme="deep">
+<div id="loading"><div class="ld-orbit"><i></i></div><div>INITIALIZING UNIVERSE…</div></div>
+<div id="app"></div>
+
+<!-- ============ TOP BAR ============ -->
+<header id="topbar" class="panel deco">
+  <div id="brand">
+    <svg viewBox="0 0 40 40" width="28" height="28" aria-hidden="true">
+      <defs><radialGradient id="sunG"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffb35c"/><stop offset="1" stop-color="#ff6a3a"/></radialGradient></defs>
+      <ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-20 20 20)" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+      <circle cx="20" cy="20" r="6" fill="url(#sunG)"/>
+      <circle cx="34.5" cy="14.5" r="2.4" fill="currentColor"/>
+    </svg>
+    <div><div class="brand-title">COSMOS SANDBOX</div><div class="brand-sub">GRAVITY LAB · MK II</div></div>
+  </div>
+  <div class="sep"></div>
+  <button id="pauseBtn" title="Pause (Space)">❚❚ Pause</button>
+  <div class="speed"><span class="lbl">WARP</span><input id="speed" type="range" min="0" max="1" step="0.001"><span id="speedVal">2.0×</span></div>
+  <div class="sep"></div>
+  <select id="preset" title="Load a scene">
+    <option value="">◈ Scenes</option>
+    <option value="solar">Solar System</option>
+    <option value="binary">Binary Stars</option>
+    <option value="blackhole">Black Hole Feast</option>
+    <option value="supernova">Supernova Watch</option>
+    <option value="wormholes">Wormhole Network</option>
+    <option value="chaos">Star Cluster Chaos</option>
+    <option value="empty">Empty Space</option>
+  </select>
+  <button id="missionsBtn">🏆 Missions</button>
+  <button id="savesBtn">💾 Saves</button>
+  <div class="menu-wrap">
+    <button id="viewBtn">👁 View ▾</button>
+    <div id="viewMenu" class="panel menu hidden">
+      <h3>Display</h3>
+      <label class="check"><input type="checkbox" data-opt="trails"> Orbit trails</label>
+      <label class="check"><input type="checkbox" data-opt="labels"> Name labels</label>
+      <label class="check"><input type="checkbox" data-opt="grid"> Orbital grid</label>
+      <label class="check"><input type="checkbox" data-opt="bloom"> Glow</label>
+      <label class="check"><input type="checkbox" data-opt="lensing"> Gravitational lensing</label>
+      <label class="check"><input type="checkbox" data-opt="minimap"> Nav map</label>
+      <label class="check"><input type="checkbox" data-opt="hz"> Habitable zones (all stars)</label>
+      <h3>Theme</h3>
+      <select id="theme">
+        <option value="deep">Deep Space</option>
+        <option value="neon">Retro Neon</option>
+        <option value="mission">Mission Control</option>
+      </select>
+    </div>
+  </div>
+  <button id="soundBtn" title="Sound on/off">🔊</button>
+  <div class="sep"></div>
+  <button id="centerBtn" title="Recenter camera">⌖ Recenter</button>
+  <button id="clearBtn" class="danger">✕ Clear</button>
+</header>
+
+<!-- ============ TOOLBAR ============ -->
+<nav id="toolbar" class="panel deco">
+  <div class="tb-title">CREATE</div>
+  <button class="tool" data-tool="select" title="Select & inspect"><span class="ico"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 2l9 5-4 1.2L6.5 13z" fill="currentColor"/></svg></span><span class="t">Select</span><kbd>1</kbd></button>
+  <button class="tool" data-tool="star" title="Star"><span class="ico star"></span><span class="t">Star</span><kbd>2</kbd></button>
+  <button class="tool" data-tool="planet" title="Rocky planet"><span class="ico planet"></span><span class="t">Planet</span><kbd>3</kbd></button>
+  <button class="tool" data-tool="gas" title="Gas giant"><span class="ico gas"></span><span class="t">Gas Giant</span><kbd>4</kbd></button>
+  <button class="tool" data-tool="moon" title="Moon"><span class="ico moon"></span><span class="t">Moon</span><kbd>5</kbd></button>
+  <button class="tool" data-tool="comet" title="Comet"><span class="ico comet"></span><span class="t">Comet</span><kbd>6</kbd></button>
+  <button class="tool" data-tool="blackhole" title="Black hole"><span class="ico blackhole"></span><span class="t">Black Hole</span><kbd>7</kbd></button>
+  <button class="tool" data-tool="wormhole" title="Wormhole pair"><span class="ico wormhole"></span><span class="t">Wormhole</span><kbd>8</kbd></button>
+  <button class="tool" data-tool="belt" title="Asteroid belt"><span class="ico belt"></span><span class="t">Asteroid Belt</span><kbd>9</kbd></button>
+</nav>
+
+<!-- ============ SIDE PANELS ============ -->
+<aside id="side">
+  <section id="createCard" class="panel card deco hidden">
+    <h3 id="createTitle">◈ New Planet</h3>
+    <div class="row" id="cNameRow"><label>Name</label><input id="cName" type="text" placeholder="random"></div>
+    <div class="row" id="cMassRow"><label>Mass</label><input id="cMass" type="range" step="0.01"><span class="val" id="cMassVal"></span></div>
+    <div class="row" id="cSizeRow"><label>Size</label><input id="cSize" type="range" min="0.2" max="15" step="0.05"><span class="val" id="cSizeVal"></span></div>
+    <div class="row" id="cCountRow"><label>Rocks</label><input id="cCount" type="range" min="20" max="300" step="10"><span class="val" id="cCountVal"></span></div>
+    <div class="row" id="cColorRow"><label>Color</label><input id="cColor" type="color"><button id="cRandom" title="Random color">🎲 Random</button></div>
+    <label class="check" id="cRingRow"><input id="cRing" type="checkbox"> Rings</label>
+    <label class="check" id="cOrbitRow"><input id="cOrbit" type="checkbox" checked> <span id="cOrbitLbl">Auto-orbit the strongest pull</span></label>
+    <div class="hint" id="cHint"></div>
+  </section>
+
+  <section id="selCard" class="panel card deco hidden">
+    <h3>◈ Telemetry</h3>
+    <div class="row"><label>Name</label><input id="sName" type="text"></div>
+    <div class="stat"><span>Class</span><b id="sType"></b></div>
+    <div class="row" id="sMassRow"><label>Mass</label><input id="sMass" type="range" min="-2" max="4.7" step="0.01"><span class="val" id="sMassVal"></span></div>
+    <div class="row" id="sSizeRow"><label>Size</label><input id="sSize" type="range" min="0.2" max="15" step="0.05"><span class="val" id="sSizeVal"></span></div>
+    <div class="stat"><span>Velocity</span><b id="sSpeed"></b></div>
+    <div class="stat" id="sOrbitRow"><span>Pulled by</span><b id="sOrbit"></b></div>
+    <div class="stat" id="sClimateRow"><span>Climate</span><b id="sClimate"></b></div>
+    <div class="btns">
+      <button id="followBtn">Follow</button>
+      <button id="detonateBtn" class="warn hidden">💥 Detonate</button>
+      <button id="deleteBtn" class="danger">Delete</button>
+    </div>
+  </section>
+
+  <section id="objCard" class="panel card deco">
+    <h3 class="collapsible" id="objHead">◈ Objects <span id="objCount" class="pill">0</span><span class="chev">▾</span></h3>
+    <div id="objList"></div>
+  </section>
+</aside>
+
+<!-- ============ MISSION HUD ============ -->
+<section id="chCard" class="panel deco hidden">
+  <div class="ch-top"><span id="chTitle"></span><span id="chTimer" class="mono"></span><button id="chQuit" title="Abandon mission">✕</button></div>
+  <div id="chStatus"></div>
+  <div class="bar"><i id="chBar"></i></div>
+  <div id="chBest" class="hint"></div>
+</section>
+
+<!-- ============ HUD + NAV MAP ============ -->
+<footer id="hud" class="panel deco">
+  <div class="mono telemetry">T+ <b id="hTime">000000</b> · OBJ <b id="hBodies">0</b> · DEBRIS <b id="hRocks">0</b> · LIFE <b id="hLife">0</b></div>
+  <div class="help">Drag: rotate · Scroll: zoom · Shift+drag: pan · Double-click: fly to · Space: pause · Del: delete</div>
+</footer>
+<section id="mapPanel" class="panel deco">
+  <div class="map-head"><span>NAV MAP</span><span class="hint">click to fly</span></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+</section>
+
+<div id="toast" class="panel"></div>
+
+<!-- ============ MODALS ============ -->
+<div id="modal" class="hidden">
+  <div class="panel deco modal-card">
+    <button id="modalClose" class="modal-x" title="Close">✕</button>
+    <div id="savesView" class="hidden">
+      <h2>💾 Ship's Log</h2>
+      <p class="hint">Save the current universe and come back to it later.</p>
+      <div class="row"><input id="saveName" type="text" placeholder="Name this system…" maxlength="40"><button id="saveBtn" class="primary">Save</button></div>
+      <div id="saveList"></div>
+      <h3>Share code</h3>
+      <p class="hint">Copy a code for this universe to send to friends, or paste one to load it.</p>
+      <div class="row"><button id="copyCodeBtn">📋 Copy share code</button></div>
+      <textarea id="importCode" placeholder="Paste a share code here…"></textarea>
+      <div class="row"><button id="importBtn" class="primary">Load from code</button></div>
+    </div>
+    <div id="missionsView" class="hidden">
+      <h2>🏆 Missions</h2>
+      <p class="hint">Each mission starts a fresh universe. Your best times are saved.</p>
+      <div id="missionList"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
