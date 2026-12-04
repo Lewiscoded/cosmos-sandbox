@@ -2,6 +2,10 @@
 
 **▶ Play it now: https://lewiscoded.github.io/cosmos-sandbox/**
 
+![Black hole close-up](screenshots/02-black-hole.jpg)
+
+More in [screenshots/](screenshots/).
+
 A three.js gravity sandbox: build solar systems with stars, planets, gas giants, moons, comets, black holes, wormholes and asteroid belts, then watch real N-body gravity take over.
 
 ## Run it
